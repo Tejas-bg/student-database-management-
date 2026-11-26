@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notification Centre · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/realtime.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+</head>
+<body class="backend-page" data-notification-role="{{ role }}"
+      data-notification-module-base="/workspace/dashboard/{{ role }}"
+      data-realtime-user-id="{{ session_user.user_id if session_user else '' }}">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account">
+      <span class="nx-badge nx-badge--accent">{{ role_name }}</span>
+      <span class="backend-account__name">{{ display_name }}</span>
+      <span class="nx-nt-indicator" data-unread-count title="Unread notifications">0</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    <p class="backend-eyebrow"><span class="backend-dot" aria-hidden="true"></span>Notifications · stored in MySQL</p>
+    <section class="backend-hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Notification Centre</h1>
+        <p>{% if role == 'student' %}Announcements and academic notices delivered to your account.{% elif role == 'faculty' %}Publish section announcements and review notices relevant to your assignments.{% else %}Publish institutional announcements and review delivery statistics.{% endif %}</p>
+      </div>
+      <a class="nx-btn nx-btn--secondary" href="{{ url_for('dashboard.index') }}">Back to dashboard</a>
+    </section>
+
+    <div class="nx-nt-layout">
+      <section class="backend-card backend-card--wide" aria-labelledby="inbox-title">
+        <h2 id="inbox-title">My notifications</h2>
+        <p class="backend-footnote" data-notification-summary>Loading notifications…</p>
+        <div class="nx-nt-toolbar">
+          <select data-notification-filter="status" aria-label="Filter by read status">
+            <option value="">All statuses</option>
+            <option value="unread">Unread</option>
+            <option value="read">Read</option>
+          </select>
+          <select data-notification-filter="category" aria-label="Filter by category">
+            <option value="">All categories</option>
+            <option value="general">General</option>
+            <option value="academic">Academic</option>
+            <option value="exam">Examination</option>
+            <option value="attendance">Attendance</option>
+            <option value="fees">Fees</option>
+            <option value="system">System</option>
+          </select>
+          <input data-notification-filter="q" type="search" placeholder="Search notices" aria-label="Search notices">
+          <button class="nx-btn nx-btn--secondary nx-btn--sm" type="button" data-notification-mark-all>Mark displayed read</button>
+        </div>
+        <div class="nx-nt-list" data-notification-list role="list" aria-live="polite">
+          <div class="nx-nt-empty">Loading notifications…</div>
+        </div>
+        <p class="nx-nt-message" data-notification-message role="status" aria-live="polite"></p>
+      </section>
+
+      <div>
+        {% block sidebar %}{% endblock %}
+      </div>
+    </div>
+  </div></main>
+  <script>window.GMU_REALTIME_CONFIG = { userId: "{{ session_user.user_id if session_user else '' }}", role: "{{ role }}" };</script>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

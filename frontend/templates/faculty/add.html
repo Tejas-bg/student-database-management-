@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add faculty · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/realtime.css') }}">
+</head>
+<body class="backend-page">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account">
+      <span class="nx-badge nx-badge--accent">{{ role_name }}</span>
+      <span class="backend-account__name">{{ display_name }}</span>
+      <span class="backend-account__id">{{ login_identifier }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    {% if errors %}
+      <div class="nx-callout" style="border-left-color: var(--nx-danger);">
+        <strong>Please correct the following:</strong>
+        <p>{% for error in errors %}{{ error }}<br>{% endfor %}</p>
+      </div>
+    {% endif %}
+    <p class="backend-eyebrow"><span class="backend-dot" aria-hidden="true"></span>Add new faculty</p>
+    <section class="backend-hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Add faculty</h1>
+        <p>Create a staff record. A login account is created automatically using the employee ID.</p>
+      </div>
+      <a class="nx-btn nx-btn--secondary" href="{{ url_for('faculty.index') }}">Back to list</a>
+    </section>
+    <section class="backend-card backend-card--wide" aria-labelledby="add-form">
+      <h2 id="add-form">Faculty information</h2>
+      <form class="nx-fieldset" method="post" action="{{ url_for('faculty.add') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-field"><label class="nx-label" for="employee_id">Employee ID</label>
+          <input class="nx-input" id="employee_id" name="employee_id" type="text" maxlength="30" required value="{{ form.get('employee_id', '') }}"></div>
+        <div class="nx-field"><label class="nx-label" for="first_name">First name</label>
+          <input class="nx-input" id="first_name" name="first_name" type="text" maxlength="60" required value="{{ form.get('first_name', '') }}"></div>
+        <div class="nx-field"><label class="nx-label" for="last_name">Last name</label>
+          <input class="nx-input" id="last_name" name="last_name" type="text" maxlength="60" required value="{{ form.get('last_name', '') }}"></div>
+        <div class="nx-field"><label class="nx-label" for="department_id">Department</label>
+          <select class="nx-select" id="department_id" name="department_id" required>
+            <option value="">Select department</option>
+            {% for department in departments %}
+            <option value="{{ department.department_id }}" {% if form.get('department_id')|string == department.department_id|string %}selected{% endif %}>{{ department.department_name }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="nx-field"><label class="nx-label" for="designation">Designation</label>
+          <input class="nx-input" id="designation" name="designation" type="text" maxlength="80" required value="{{ form.get('designation', '') }}"></div>
+        <div class="nx-field"><label class="nx-label" for="qualification">Qualification</label>
+          <input class="nx-input" id="qualification" name="qualification" type="text" maxlength="120" value="{{ form.get('qualification', '') }}"></div>
+        <div class="nx-field"><label class="nx-label" for="email">Email</label>
+          <input class="nx-input" id="email" name="email" type="email" maxlength="150" value="{{ form.get('email', '') }}"></div>
+        <div class="nx-field"><label class="nx-label" for="phone">Phone</label>
+          <input class="nx-input" id="phone" name="phone" type="tel" maxlength="20" value="{{ form.get('phone', '') }}"></div>
+        <div class="nx-field"><label class="nx-label" for="date_of_joining">Date of joining</label>
+          <input class="nx-input" id="date_of_joining" name="date_of_joining" type="date" value="{{ form.get('date_of_joining', '') }}"></div>
+        <div class="nx-field"><label class="nx-label" for="status">Status</label>
+          <select class="nx-select" id="status" name="status">
+            {% for option in ['active', 'inactive', 'on_leave'] %}
+            <option value="{{ option }}" {% if form.get('status', 'active') == option %}selected{% endif %}>{{ option|capitalize }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="nx-field"><button class="nx-btn nx-btn--primary" type="submit">Create faculty record</button></div>
+      </form>
+    </section>
+  </div></main>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/faculty.js') }}"></script>
+</body>
+</html>

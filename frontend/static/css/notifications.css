@@ -1,0 +1,239 @@
+/* Phase 9: notification centre UI. Uses existing GMU design tokens. */
+
+.nx-nt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: var(--nx-space-4, 16px);
+  align-items: start;
+}
+
+.nx-nt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: var(--nx-space-3, 12px);
+}
+
+.nx-nt-toolbar select,
+.nx-nt-toolbar input {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--nx-border, #d8d8d2);
+  border-radius: 6px;
+  background: var(--nx-surface, #fff);
+  color: var(--nx-text, #262a25);
+  font: inherit;
+  font-size: 13px;
+}
+
+.nx-nt-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 34px;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--nx-accent-soft, #eef3ea);
+  color: var(--nx-text, #262a25);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.nx-nt-indicator[data-unread-count="0"] {
+  background: var(--nx-surface-sunken, #f4f4f0);
+  color: var(--nx-text-muted, #5f625d);
+}
+
+.nx-nt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 640px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.nx-nt-item {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--nx-border, #d8d8d2);
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+  background: var(--nx-surface, #fff);
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.nx-nt-item:hover {
+  background: var(--nx-surface-hover, #f8f8f5);
+}
+
+.nx-nt-item[data-status="delivered"] {
+  border-left-color: var(--nx-indicator, #b8860b);
+}
+
+.nx-nt-item[data-status="read"] {
+  opacity: 0.78;
+}
+
+.nx-nt-item__top {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.nx-nt-item__title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nx-nt-item__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--nx-indicator, #b8860b);
+  flex: 0 0 7px;
+}
+
+.nx-nt-item__time {
+  color: var(--nx-text-subtle, #787b75);
+  font-family: var(--nx-font-mono, monospace);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.nx-nt-item__message {
+  margin: 6px 0 0;
+  color: var(--nx-text-muted, #5f625d);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.nx-nt-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.nx-nt-detail {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--nx-surface-sunken, #f4f4f0);
+  font-size: 12px;
+}
+
+.nx-nt-detail[hidden] {
+  display: none;
+}
+
+.nx-nt-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--nx-surface-sunken, #f4f4f0);
+  color: var(--nx-text-muted, #5f625d);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.nx-nt-empty {
+  padding: 22px;
+  border: 1px dashed var(--nx-border, #d8d8d2);
+  border-radius: 8px;
+  color: var(--nx-text-muted, #5f625d);
+  text-align: center;
+}
+
+.nx-nt-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.nx-nt-stat {
+  padding: 10px;
+  border: 1px solid var(--nx-border, #d8d8d2);
+  border-radius: 6px;
+  background: var(--nx-surface, #fff);
+}
+
+.nx-nt-stat strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 18px;
+}
+
+.nx-nt-form {
+  display: grid;
+  gap: 10px;
+}
+
+.nx-nt-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.nx-nt-form input,
+.nx-nt-form select,
+.nx-nt-form textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--nx-border, #d8d8d2);
+  border-radius: 6px;
+  background: var(--nx-surface, #fff);
+  color: var(--nx-text, #262a25);
+  font: inherit;
+  font-size: 13px;
+}
+
+.nx-nt-form textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.nx-nt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nx-nt-message {
+  min-height: 18px;
+  margin: 4px 0 0;
+  color: var(--nx-text-muted, #5f625d);
+  font-size: 12px;
+}
+
+.nx-nt-message[data-tone="error"] {
+  color: #a33a34;
+}
+
+.nx-nt-message[data-tone="success"] {
+  color: #1d7a48;
+}
+
+@media (max-width: 900px) {
+  .nx-nt-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .nx-nt-list {
+    max-height: none;
+  }
+}

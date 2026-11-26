@@ -491,3 +491,142 @@
   color: var(--nx-text-subtle);
   font-size: var(--nx-text-xs);
 }
+
+/* ==========================================================================
+   Live attendance and feedback workflow surfaces
+   Shared by the MySQL-backed workspace scripts. These styles only decorate
+   live content; they do not create or submit any records.
+   ========================================================================== */
+
+.nx-card__title {
+  margin: 0 0 var(--nx-space-1);
+  font-size: var(--nx-text-xl);
+}
+
+.nx-card__subtitle {
+  margin: 0 0 var(--nx-space-4);
+  color: var(--nx-text-subtle);
+  font-size: var(--nx-text-sm);
+}
+
+.nx-subheading {
+  margin: var(--nx-space-5) 0 var(--nx-space-2);
+  font-size: var(--nx-text-lg);
+}
+
+.nx-workflow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nx-space-2);
+  margin-bottom: var(--nx-space-4);
+}
+
+.nx-workflow__step {
+  padding: var(--nx-space-1) var(--nx-space-3);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-pill);
+  color: var(--nx-text-subtle);
+  font-size: var(--nx-text-xs);
+  white-space: nowrap;
+}
+
+.nx-workflow__step--done {
+  border-color: var(--nx-success-light);
+  color: var(--nx-success-light);
+}
+
+.nx-workflow__step--active {
+  border-color: var(--nx-accent-border);
+  background: var(--nx-accent-soft);
+  color: var(--nx-accent-text);
+}
+
+.nx-correction-panel,
+.nx-attendance-policy {
+  margin-top: var(--nx-space-5);
+  padding: var(--nx-space-4);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-surface-sunken);
+}
+
+.nx-correction-panel[hidden] {
+  display: none;
+}
+
+.nx-correction-panel h3,
+.nx-attendance-policy h3 {
+  margin: 0 0 var(--nx-space-2);
+  font-size: var(--nx-text-lg);
+}
+
+.nx-correction-panel p,
+.nx-attendance-policy p {
+  margin-bottom: var(--nx-space-3);
+  color: var(--nx-text-subtle);
+  font-size: var(--nx-text-sm);
+}
+
+.nx-attendance-live .nx-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--nx-space-3);
+  margin-bottom: var(--nx-space-4);
+}
+
+.nx-attendance-live label,
+.nx-feedback-live label {
+  display: block;
+  color: var(--nx-text-muted);
+  font-size: var(--nx-text-sm);
+}
+
+.nx-attendance-live select,
+.nx-attendance-live input:not([type="checkbox"]),
+.nx-feedback-live select,
+.nx-feedback-live input:not([type="checkbox"]),
+.nx-feedback-live textarea {
+  width: 100%;
+  margin-top: var(--nx-space-1);
+}
+
+.nx-attendance-live .nx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nx-space-2);
+  margin-bottom: var(--nx-space-4);
+}
+
+@media (max-width: 640px) {
+  .nx-workflow__step {
+    white-space: normal;
+  }
+}
+
+.nx-feedback-panel,
+.nx-feedback-form {
+  margin-top: var(--nx-space-5);
+  padding: var(--nx-space-4);
+  border: 1px solid var(--nx-border);
+  border-radius: var(--nx-radius-md);
+  background: var(--nx-surface-sunken);
+}
+
+.nx-feedback-form__body {
+  display: grid;
+  gap: var(--nx-space-3);
+  margin-top: var(--nx-space-3);
+}
+
+.nx-feedback-row {
+  margin-top: var(--nx-space-3);
+  padding-top: var(--nx-space-3);
+  border-top: 1px solid var(--nx-border);
+}
+
+.nx-feedback-panel .nx-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--nx-space-3);
+  margin-bottom: var(--nx-space-3);
+}

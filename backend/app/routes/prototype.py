@@ -1,8 +1,10 @@
 """Serve the Stage 2 interface preview behind real authentication.
 
-The preview keeps its original relative asset paths, so it is mounted at
-``/prototype/``. Every request requires a session, and role folders are gated
-on the server after the requested path has been checked for traversal.
+The workspace files keep their original relative asset paths, so the shell is
+mounted at ``/workspace/`` (canonical) and ``/prototype/`` (compatibility
+alias). Every request requires a session, and role folders are gated on the
+server after the requested path has been checked for traversal. These pages
+are live authenticated workspaces: their JavaScript calls MySQL-backed APIs.
 """
 
 from __future__ import annotations
@@ -15,18 +17,40 @@ from app.auth.security import login_required
 
 bp = Blueprint("prototype", __name__, url_prefix="/prototype")
 
+# Canonical, non-misleading name for the same authenticated workspace shell.
+# The HTML files live under frontend/dashboard/ and call live /api/* endpoints;
+# "/prototype/" is retained only as a compatibility alias for existing links.
+workspace_bp = Blueprint("workspace", __name__, url_prefix="/workspace")
+
 ROLE_FOLDERS = {"student", "faculty", "admin"}
 ROOT_PAGES = {"index.html", "login.html"}
+
+
+def _home_redirect(endpoint: str):
+    role = session.get("role")
+    if role not in ROLE_FOLDERS:
+        abort(403)
+    return redirect(url_for(endpoint, filename=f"dashboard/{role}/index.html"))
 
 
 @bp.get("/")
 @bp.get("/dashboard/")
 @login_required
 def home():
-    role = session.get("role")
-    if role not in ROLE_FOLDERS:
-        abort(403)
-    return redirect(url_for("prototype.files", filename=f"dashboard/{role}/index.html"))
+    return _home_redirect("prototype.files")
+
+
+@workspace_bp.get("/", endpoint="home")
+@workspace_bp.get("/dashboard/", endpoint="home")
+@login_required
+def workspace_home():
+    return _home_redirect("workspace.files")
+
+
+@workspace_bp.get("/<path:filename>", endpoint="files")
+@login_required
+def workspace_files(filename: str):
+    return files(filename)
 
 
 @bp.get("/<path:filename>")

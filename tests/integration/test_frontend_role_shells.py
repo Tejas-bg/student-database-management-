@@ -17,11 +17,11 @@ EXPECTED_PAGES = {
     "admin": {
         "index", "students", "faculty", "users", "departments", "courses",
         "subjects", "semesters", "enrolments", "attendance", "marks", "fees",
-        "feedback", "reports",
+        "feedback", "reports", "notifications",
     },
     "faculty": {
         "index", "subjects", "students", "attendance", "marks-entry",
-        "semester-marks", "performance", "reports", "notifications", "profile",
+        "semester-marks", "performance", "reports", "feedback", "notifications", "profile",
     },
     "student": {
         "index", "courses", "attendance", "assessments", "results", "fees",

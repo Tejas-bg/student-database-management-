@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Examinations · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/realtime.css') }}">
+</head>
+<body class="backend-page" data-exam-page="list" data-exam-role="{{ role }}">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account">
+      <span class="nx-badge nx-badge--accent">{{ role_name }}</span>
+      <span class="backend-account__name">{{ display_name }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    <p class="backend-eyebrow"><span class="backend-dot" aria-hidden="true"></span>Examinations · institution connected</p>
+    <section class="backend-hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Examinations</h1>
+        <p>Exams stored in the university database.</p>
+      </div>
+      <div class="backend-actions" style="gap: 0.4rem;">
+        {% if role == 'admin' %}
+        <a class="nx-btn nx-btn--primary" href="{{ url_for('exams_pages.grading_page') }}">Grading configuration</a>
+        <button class="nx-btn nx-btn--secondary" type="button" data-exam-open-create>New exam</button>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide" aria-labelledby="grading-status">
+      <h2 id="grading-status">Grading scale status</h2>
+      <p id="grading-status-text" class="backend-footnote">Loading configuration…</p>
+    </section>
+
+    {% if role == 'admin' %}
+    <section class="backend-card backend-card--wide" aria-labelledby="exam-create" hidden data-exam-create-panel>
+      <h2 id="exam-create">Create exam</h2>
+      <form class="nx-fieldset" data-exam-create-form>
+        <div class="nx-field"><label class="nx-label" for="subject_id">Subject ID</label>
+          <input class="nx-input" id="subject_id" name="subject_id" type="number" min="1" required></div>
+        <div class="nx-field"><label class="nx-label" for="semester_id">Semester ID</label>
+          <input class="nx-input" id="semester_id" name="semester_id" type="number" min="1" required></div>
+        <div class="nx-field"><label class="nx-label" for="exam_name">Exam name</label>
+          <input class="nx-input" id="exam_name" name="exam_name" type="text" maxlength="80" required></div>
+        <div class="nx-field"><label class="nx-label" for="exam_date">Exam date (optional)</label>
+          <input class="nx-input" id="exam_date" name="exam_date" type="date"></div>
+        <div class="nx-field"><label class="nx-label" for="max_marks">Maximum marks</label>
+          <input class="nx-input" id="max_marks" name="max_marks" type="number" min="1" max="1000" step="0.01" required></div>
+        <div class="nx-field"><label class="nx-label" for="passing_marks">Passing marks</label>
+          <input class="nx-input" id="passing_marks" name="passing_marks" type="number" min="0" max="1000" step="0.01" required></div>
+        <div class="nx-field"><button class="nx-btn nx-btn--primary" type="submit">Create exam</button></div>
+      </form>
+    </section>
+    {% endif %}
+
+    <section class="backend-card backend-card--wide" aria-labelledby="exam-list">
+      <h2 id="exam-list">Exams</h2>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <thead><tr><th>Exam</th><th>Subject</th><th>Semester</th><th>Maximum</th><th>Published</th><th>Actions</th></tr></thead>
+          <tbody data-exam-rows><tr><td colspan="6">Loading exams…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div></main>
+  <div class="nx-realtime-notice" data-exam-notice role="status" aria-live="polite" hidden>
+    <span>Exam records changed. Refresh to load saved data.</span>
+    <button type="button" class="nx-btn nx-btn--primary nx-btn--sm" data-exam-refresh>Refresh</button>
+  </div>
+  <script>window.GMU_EXAM_Csrf = {{ csrf_token()|tojson }};</script>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/exams.js') }}"></script>
+</body>
+</html>

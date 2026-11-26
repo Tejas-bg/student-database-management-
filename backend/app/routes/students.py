@@ -144,6 +144,21 @@ def add():
             current_semester=cleaned["current_semester"],
             status=cleaned["status"],
         )
+    except ValueError as exc:
+        errors.append(str(exc))
+        departments = student_service.list_departments()
+        courses = student_service.list_courses()
+        return (
+            render_template(
+                "students/add.html",
+                departments=departments,
+                courses=courses,
+                errors=errors,
+                form=request.form,
+                role=role,
+            ),
+            400,
+        )
     except mysql.connector.errors.IntegrityError:
         errors.append("A student with this USN or email already exists.")
         departments = student_service.list_departments()
@@ -257,6 +272,27 @@ def edit(student_id: int):
             current_semester=cleaned["current_semester"],
             status=cleaned["status"],
         )
+    except LookupError:
+        abort(404)
+    except ValueError as exc:
+        errors.append(str(exc))
+        student = student_service.get_student(role, student_id)
+        if student is None:
+            abort(404)
+        departments = student_service.list_departments()
+        courses = student_service.list_courses()
+        return (
+            render_template(
+                "students/edit.html",
+                student=student,
+                departments=departments,
+                courses=courses,
+                errors=errors,
+                form=request.form,
+                role=role,
+            ),
+            400,
+        )
     except mysql.connector.errors.IntegrityError:
         errors.append("A student with this USN or email already exists.")
         student = student_service.get_student(role, student_id)
@@ -291,7 +327,10 @@ def delete(student_id: int):
     if not student_service.can_manage(role):
         abort(403)
 
-    ok = student_service.delete_student(role, student_id)
+    try:
+        ok = student_service.delete_student(role, student_id)
+    except LookupError:
+        abort(404)
     if not ok:
         abort(403)
 

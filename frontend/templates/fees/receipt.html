@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receipt {{ payment.receipt_no }} · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+</head>
+<body class="backend-page">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account"><span class="nx-badge nx-badge--accent">{{ role_name }}</span></div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    <section class="backend-card backend-card--wide">
+      <p class="backend-eyebrow">Payment receipt</p>
+      <h1>Receipt {{ payment.receipt_no }}</h1>
+      <p class="backend-footnote">Generated from the verified payment ledger. This is not an online payment confirmation.</p>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <tbody>
+            <tr><th scope="row">Receipt number</th><td>{{ payment.receipt_no }}</td></tr>
+            <tr><th scope="row">Student</th><td>{{ payment.first_name }} {{ payment.last_name }} ({{ payment.usn }})</td></tr>
+            <tr><th scope="row">Course</th><td>{{ payment.course_code }} · {{ payment.department_code }}</td></tr>
+            <tr><th scope="row">Academic year</th><td>{{ payment.year_label }}</td></tr>
+            <tr><th scope="row">Semester</th><td>{{ payment.semester_number }}</td></tr>
+            <tr><th scope="row">Fee head</th><td>{{ payment.fee_head }}</td></tr>
+            <tr><th scope="row">Amount received</th><td>₹{{ '{:,.2f}'.format(payment.amount_paid) }}</td></tr>
+            <tr><th scope="row">Payment date</th><td>{{ payment.payment_date }}</td></tr>
+            <tr><th scope="row">Mode</th><td>{{ payment.payment_mode|replace('_', ' ')|title }}</td></tr>
+            <tr><th scope="row">Reference</th><td>{{ payment.transaction_ref or '—' }}</td></tr>
+            <tr><th scope="row">Status</th><td>{{ payment.payment_status|title }}</td></tr>
+            <tr><th scope="row">Recorded by user</th><td>{{ payment.recorded_by_user_id or '—' }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {% if corrections %}
+      <h2>Correction history</h2>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <thead><tr><th>Correction</th><th>Type</th><th>Reason</th><th>At</th></tr></thead>
+          <tbody>
+            {% for item in corrections %}
+            <tr><td>{{ item.correction_id }}</td><td>{{ item.correction_type }}</td><td>{{ item.reason }}</td><td>{{ item.created_at }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+      <p class="backend-footnote">Manual recording and verification only. No payment gateway is connected to this system.</p>
+    </section>
+  </div></main>
+</body>
+</html>

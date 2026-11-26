@@ -148,6 +148,7 @@
           label: "Insights",
           items: [
             { page: "reports", href: "reports.html", text: "Reports", icon: "i-clipboard" },
+            { page: "feedback", href: "feedback.html", text: "Feedback", icon: "i-message" },
             { page: "notifications", href: "notifications.html", text: "Notifications", icon: "i-bell" }
           ]
         },
@@ -199,7 +200,8 @@
             { page: "attendance", href: "attendance.html", text: "Attendance Management", icon: "i-calendar-check" },
             { page: "marks", href: "marks.html", text: "Marks Management", icon: "i-file-text" },
             { page: "fees", href: "fees.html", text: "Fee Management", icon: "i-credit-card" },
-            { page: "feedback", href: "feedback.html", text: "Feedback Management", icon: "i-message" }
+            { page: "feedback", href: "feedback.html", text: "Feedback Management", icon: "i-message" },
+            { page: "notifications", href: "notifications.html", text: "Notifications", icon: "i-bell" }
           ]
         },
         {
@@ -373,7 +375,7 @@
       icon("i-bell") +
       '<span class="nx-dot-count" data-unread-count aria-hidden="true">3</span>' +
       "</button>" +
-      '<div class="nx-menu nx-notifications" id="notifications-menu">' +
+      '<div class="nx-menu nx-notifications" id="notifications-menu" data-notification-dropdown>' +
       '<div class="nx-cluster" style="justify-content: space-between; padding: 4px 10px 8px;">' +
       '<p class="nx-menu__label" style="padding: 0;">Notifications</p>' +
       '<button class="nx-btn nx-btn--ghost nx-btn--sm" type="button" data-mark-all-read>Mark all read</button>' +
@@ -493,7 +495,7 @@
       updateGreetings(name);
       return;
     }
-    fetch("/auth/me", { credentials: "same-origin" })
+    fetch("/me", { credentials: "same-origin" })
       .then(function (response) { return response.ok ? response.json() : null; })
       .then(function (payload) { applySessionUser(payload); })
       .catch(function () { /* keep the authored heading when the lookup fails */ });

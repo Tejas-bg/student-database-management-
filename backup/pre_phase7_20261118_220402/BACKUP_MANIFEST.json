@@ -1,0 +1,23 @@
+{
+  "created_at": "2026-11-18T22:04:03",
+  "purpose": "Verified MySQL backup taken immediately before Phase 7 examination migrations",
+  "project_root": "C:\\Users\\tejas\\Documents\\NEXUS",
+  "backup_directory": "C:\\Users\\tejas\\Documents\\NEXUS\\backup\\pre_phase7_20261118_220402",
+  "database_dump": "backup/pre_phase7_20261118_220402/database/gmu_management_system_full.sql",
+  "database_name": "gmu_management_system",
+  "database_host": "127.0.0.1",
+  "database_port": 3307,
+  "database_user": "root",
+  "database_dump_bytes": 64271,
+  "database_dump_sha256": "6a03ac1c050ee8baa8579eb69b1fec0323587ec40bcec39bf02077cf1c1cd67a",
+  "dump_verification": {
+    "dump_nonempty": true,
+    "create_users": true,
+    "create_students": true,
+    "create_internal_marks": true,
+    "create_semester_marks": true,
+    "insert_statements": true,
+    "completion_marker": true
+  },
+  "note": "Password is intentionally omitted. Dump contains password hashes and must be treated as sensitive."
+}

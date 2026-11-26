@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications · Administration · GMU Management System</title>
+  <meta name="description" content="Administrative announcement centre — GM University Management System.">
+  <meta name="theme-color" content="#f8f6f0">
+  <link rel="icon" href="../../static/img/branding/gmu-official-logo.jpg" type="image/jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="../../static/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../../static/css/tokens.css">
+  <link rel="stylesheet" href="../../static/css/themes.css">
+  <link rel="stylesheet" href="../../static/css/reset.css">
+  <link rel="stylesheet" href="../../static/css/layout.css">
+  <link rel="stylesheet" href="../../static/css/components.css">
+  <link rel="stylesheet" href="../../static/css/dashboard.css">
+  <link rel="stylesheet" href="../../static/css/responsive.css">
+  <link rel="stylesheet" href="../../static/css/realtime.css">
+  <link rel="stylesheet" href="../../static/css/notifications.css">
+</head>
+<body data-role="admin" data-page="notifications" data-notification-role="admin" data-notification-module-base=""
+      data-title="Notifications" data-subtitle="Announcement centre"
+      data-breadcrumb="Notifications" data-search="Search announcements…">
+  <div class="nx-app" data-app-shell>
+    <main class="nx-main" id="main-content">
+      <div class="nx-page">
+        <section class="nx-section" aria-labelledby="notifications-title">
+          <div class="nx-section__head">
+            <h2 id="notifications-title">Notification centre</h2>
+            <p><span class="nx-nt-indicator" data-unread-count>0</span> unread · <span data-notification-summary>Loading…</span></p>
+          </div>
+          <div class="nx-nt-layout">
+            <div>
+              <div class="nx-nt-toolbar">
+                <select data-notification-filter="status" aria-label="Filter by read status">
+                  <option value="">All statuses</option>
+                  <option value="unread">Unread</option>
+                  <option value="read">Read</option>
+                </select>
+                <select data-notification-filter="category" aria-label="Filter by category">
+                  <option value="">All categories</option>
+                  <option value="general">General</option>
+                  <option value="academic">Academic</option>
+                  <option value="exam">Examination</option>
+                  <option value="attendance">Attendance</option>
+                  <option value="fees">Fees</option>
+                  <option value="system">System</option>
+                </select>
+                <input data-notification-filter="q" type="search" placeholder="Search notices" aria-label="Search notices">
+                <button class="nx-btn nx-btn--secondary nx-btn--sm" type="button" data-notification-mark-all>Mark displayed read</button>
+              </div>
+              <div class="nx-nt-list" data-notification-list role="list" aria-live="polite">
+                <div class="nx-nt-empty">Loading notifications…</div>
+              </div>
+              <p class="nx-nt-message" data-notification-message role="status"></p>
+              <section class="nx-card" style="margin-top:12px;">
+                <div class="nx-card__head"><h3>All announcements</h3></div>
+                <div class="nx-card__body">
+                  <div data-announcement-list>Loading…</div>
+                  <div class="nx-nt-stats" data-notification-stats></div>
+                </div>
+              </section>
+            </div>
+            <div>
+              <section class="nx-card">
+                <div class="nx-card__head"><h3>Create announcement</h3></div>
+                <div class="nx-card__body">
+                  <form class="nx-nt-form" data-notification-form>
+                    <label>Title<input name="title" maxlength="150" required></label>
+                    <label>Message<textarea name="message" maxlength="4000" required></textarea></label>
+                    <label>Category
+                      <select name="category">
+                        <option value="general">General</option>
+                        <option value="academic">Academic</option>
+                        <option value="exam">Examination</option>
+                        <option value="attendance">Attendance</option>
+                        <option value="fees">Fees</option>
+                        <option value="system">System</option>
+                      </select>
+                    </label>
+                    <label>Priority
+                      <select name="priority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option></select>
+                    </label>
+                    <label>Audience<select data-notification-target></select></label>
+                    <label>Expires at (optional)<input name="expires_at" placeholder="YYYY-MM-DD HH:MM"></label>
+                    <button class="nx-btn nx-btn--primary" type="submit">Publish announcement</button>
+                  </form>
+                </div>
+              </section>
+              <section class="nx-card" style="margin-top:12px;">
+                <div class="nx-card__head"><h3>Operational notices</h3></div>
+                <div class="nx-card__body">
+                  <form class="nx-nt-form" data-notification-trigger="exam-results">
+                    <label>Published exam ID<input name="exam_id" type="number" min="1" required></label>
+                    <button class="nx-btn nx-btn--secondary" type="submit">Notify published results</button>
+                  </form>
+                  <form class="nx-nt-form" data-notification-trigger="fee-verification" style="margin-top:10px;">
+                    <label>Verified payment ID<input name="payment_id" type="number" min="1" required></label>
+                    <button class="nx-btn nx-btn--secondary" type="submit">Notify fee verification</button>
+                  </form>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="nx-toast-region" data-toast-region aria-live="polite" aria-atomic="false"></div>
+  <script src="../../static/vendor/socket.io.min.js"></script>
+  <script src="../../static/js/realtime.js"></script>
+  <script src="../../static/js/theme.js"></script>
+  <script src="../../static/js/app-shell.js"></script>
+  <script src="../../static/js/main.js"></script>
+  <script src="../../static/js/dashboard.js"></script>
+  <script src="../../static/js/notifications.js"></script>
+</body>
+</html>

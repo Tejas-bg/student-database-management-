@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faculty records · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/realtime.css') }}">
+</head>
+<body class="backend-page">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account">
+      <span class="nx-badge nx-badge--accent">{{ role_name }}</span>
+      <span class="backend-account__name">{{ display_name }}</span>
+      <span class="backend-account__id">{{ login_identifier }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="nx-callout"><strong>{{ category|capitalize }}</strong><p>{{ message }}</p></div>
+      {% endfor %}
+    {% endwith %}
+    <p class="backend-eyebrow"><span class="backend-dot" aria-hidden="true"></span>Faculty records · institution connected</p>
+    <section class="backend-hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Faculty records</h1>
+        <p>Browse and manage staff records stored in the university database.</p>
+      </div>
+      {% if role == 'admin' %}<a class="nx-btn nx-btn--primary" href="{{ url_for('faculty.add_form') }}">Add faculty</a>{% endif %}
+    </section>
+    <section class="backend-card backend-card--wide" aria-labelledby="faculty-search">
+      <h2 id="faculty-search">Search faculty</h2>
+      <form class="nx-search" method="get" action="{{ url_for('faculty.index') }}">
+        <input type="search" name="search" value="{{ search }}" placeholder="Employee ID, name, designation or department" aria-label="Search faculty">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Search</button>
+      </form>
+    </section>
+    {% if faculty %}
+    <section class="backend-card backend-card--wide" aria-labelledby="faculty-list">
+      <h2 id="faculty-list">Faculty members</h2>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+          {% for member in faculty %}
+            <tr>
+              <td><strong class="nx-mono">{{ member.employee_id }}</strong></td>
+              <td>{{ member.first_name }} {{ member.last_name }}</td>
+              <td>{{ member.department_name }}</td>
+              <td>{{ member.designation }}</td>
+              <td><span class="nx-badge {% if member.status == 'active' %}nx-badge--success{% elif member.status == 'inactive' %}nx-badge--danger{% else %}nx-badge--warning{% endif %}">{{ member.status|capitalize }}</span></td>
+              <td>
+                <a class="nx-btn nx-btn--ghost nx-btn--sm" href="{{ url_for('faculty.detail', faculty_id=member.faculty_id) }}">View</a>
+                {% if role == 'admin' %}
+                <a class="nx-btn nx-btn--ghost nx-btn--sm" href="{{ url_for('faculty.edit_form', faculty_id=member.faculty_id) }}">Edit</a>
+                <form method="post" action="{{ url_for('faculty.delete', faculty_id=member.faculty_id) }}" style="display:inline;" onsubmit="return confirm('Delete this faculty record? This cannot be undone.');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="nx-btn nx-btn--danger nx-btn--sm" type="submit">Delete</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="backend-footnote">{{ faculty|length }} record{{ 's' if faculty|length != 1 else '' }} found.</p>
+    </section>
+    {% else %}
+    <section class="backend-card backend-card--wide">
+      <div class="nx-empty"><strong>No faculty records found</strong><p>Try a different search term.</p></div>
+    </section>
+    {% endif %}
+  </div></main>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/faculty.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-11-18T22:55:41",
+  "purpose": "Verified MySQL backup taken immediately before Phase 9 notifications migration",
+  "project_root": "C:\\Users\\tejas\\Documents\\NEXUS",
+  "backup_directory": "C:\\Users\\tejas\\Documents\\NEXUS\\backup\\pre_phase9_20261118_225540",
+  "database_dump": "backup/pre_phase9_20261118_225540/database/gmu_management_system_full.sql",
+  "database_name": "gmu_management_system",
+  "database_host": "127.0.0.1",
+  "database_port": 3307,
+  "database_user": "root",
+  "database_dump_bytes": 71684,
+  "database_dump_sha256": "b2d04dd733324dad8aa4c04a5ce480ed83c1b36fedd097192f7a92ffa39660e9",
+  "dump_verification": {
+    "dump_nonempty": true,
+    "create_users": true,
+    "create_students": true,
+    "create_notifications": true,
+    "create_notification_reads": true,
+    "create_fee_structures": true,
+    "create_fee_payments": true,
+    "insert_statements": true,
+    "completion_marker": true
+  },
+  "pre_migration_state": {
+    "notification_rows": 3,
+    "notification_state_sha256": "0633d850b33c8603f10f84d40690cf63d97ab341e59844a973b3c60d0efe7d10",
+    "notification_read_rows": 2,
+    "notification_read_state_sha256": "0c8cf55a14a28036722fa36af4dffd4b22b6b06e7c65fcd1298cc561365e8940",
+    "fee_structure_rows": 4,
+    "fee_payment_rows": 3,
+    "migration_ledger": [
+      "001",
+      "002",
+      "003",
+      "004"
+    ]
+  },
+  "note": "Password is intentionally omitted. Dump contains password hashes and must be treated as sensitive."
+}

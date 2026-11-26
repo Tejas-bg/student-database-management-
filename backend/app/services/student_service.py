@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 from app.db import get_cursor
+from app.realtime.audit import record_audit
+from app.realtime.events import queue_event
+from app.realtime.publish import publish_committed_events
+from app.realtime.scopes import role_room, student_room
 from app.repositories import student_repository
 
 # Roles allowed to manage (add/update/delete) student records
@@ -28,6 +32,19 @@ def can_view(role: str) -> bool:
 def is_own_record(role: str, current_student_id: int | None, student_id: int) -> bool:
     """Return True if the student is viewing their own record."""
     return role == "student" and current_student_id is not None and current_student_id == student_id
+
+
+def _assert_references(cursor, department_id: int, course_id: int) -> None:
+    """Reject foreign keys that do not resolve to active reference rows."""
+    if not student_repository.department_exists(cursor, department_id):
+        raise ValueError("Select an active department.")
+    if not student_repository.course_exists(cursor, course_id):
+        raise ValueError("Select an active course.")
+
+
+def _publish(event_keys: list[str]) -> None:
+    """Emit only after the caller's transaction has committed."""
+    publish_committed_events(event_keys)
 
 
 def list_students(
@@ -91,7 +108,14 @@ def create_student(
     """
     if not can_manage(role):
         return None
+
+    event_keys: list[str] = []
     with get_cursor(commit=True) as cursor:
+        _assert_references(cursor, department_id, course_id)
+        role_id = student_repository.role_id_for_code(cursor, "student")
+        if role_id is None:
+            raise ValueError("The student role is not configured.")
+
         # 1. Create the user account
         cursor.execute(
             """
@@ -101,7 +125,7 @@ def create_student(
             VALUES (%s, %s, %s, %s, 'pending_reset', 1, 1)
             """,
             (
-                1,  # role_id = student
+                role_id,
                 usn,
                 email,
                 SENTINEL_PASSWORD_HASH,
@@ -130,6 +154,35 @@ def create_student(
             current_semester=current_semester,
             status=status,
         )
+
+        # 3. Queue a minimal admin notification and an audit row in the same
+        #    transaction. No name, USN, email or contact data is broadcast.
+        event_keys.append(
+            queue_event(
+                cursor,
+                event_type="student.created",
+                aggregate_type="student",
+                aggregate_id=student_id,
+                room=role_room("admin"),
+                audience_scope="role",
+                scope_key="admin",
+                payload={
+                    "student_id": student_id,
+                    "action": "created",
+                    "department_id": department_id,
+                    "course_id": course_id,
+                    "status": status,
+                },
+            )
+        )
+        record_audit(
+            cursor=cursor,
+            action="student.created",
+            entity_type="student",
+            entity_id=student_id,
+            details={"department_id": department_id, "course_id": course_id, "status": status},
+        )
+    _publish(event_keys)
     return student_id
 
 
@@ -158,7 +211,14 @@ def update_student(
     """Update a student record. Only admins may update."""
     if not can_manage(role):
         return False
+
+    event_keys: list[str] = []
     with get_cursor(commit=True) as cursor:
+        existing = student_repository.get_student(cursor, student_id)
+        if existing is None:
+            raise LookupError("Student record not found")
+        _assert_references(cursor, department_id, course_id)
+
         # Update the student profile
         student_repository.update_student(
             cursor,
@@ -181,16 +241,56 @@ def update_student(
             status=status,
         )
         # Keep the user login_identifier in sync with the USN
+        user_id = int(existing["user_id"])
         cursor.execute(
-            "SELECT user_id FROM students WHERE student_id = %s",
-            (student_id,),
+            "UPDATE users SET login_identifier = %s, email = %s WHERE user_id = %s",
+            (usn, email, user_id),
         )
-        row = cursor.fetchone()
-        if row:
-            cursor.execute(
-                "UPDATE users SET login_identifier = %s, email = %s WHERE user_id = %s",
-                (usn, email, int(row["user_id"])),
+
+        payload = {
+            "student_id": student_id,
+            "action": "updated",
+            "status": status,
+            "current_semester": current_semester,
+        }
+        # Admins need to refresh their lists; the student is notified only on
+        # their own private room. Never broadcast to role:student or faculty.
+        event_keys.append(
+            queue_event(
+                cursor,
+                event_type="student.updated",
+                aggregate_type="student",
+                aggregate_id=student_id,
+                room=role_room("admin"),
+                audience_scope="role",
+                scope_key="admin",
+                payload=payload,
             )
+        )
+        event_keys.append(
+            queue_event(
+                cursor,
+                event_type="student.updated",
+                aggregate_type="student",
+                aggregate_id=student_id,
+                room=student_room(student_id),
+                audience_scope="student",
+                payload=payload,
+            )
+        )
+        record_audit(
+            cursor=cursor,
+            action="student.updated",
+            entity_type="student",
+            entity_id=student_id,
+            details={
+                "status": status,
+                "current_semester": current_semester,
+                "department_id": department_id,
+                "course_id": course_id,
+            },
+        )
+    _publish(event_keys)
     return True
 
 
@@ -198,16 +298,39 @@ def delete_student(role: str, student_id: int) -> bool:
     """Delete a student record and its linked user account. Only admins may delete."""
     if not can_manage(role):
         return False
+
+    event_keys: list[str] = []
     with get_cursor(commit=True) as cursor:
-        # Get the linked user_id before deleting the student
-        cursor.execute("SELECT user_id FROM students WHERE student_id = %s", (student_id,))
-        row = cursor.fetchone()
-        user_id = int(row["user_id"]) if row else None
+        existing = student_repository.get_student(cursor, student_id)
+        if existing is None:
+            raise LookupError("Student record not found")
+        user_id = int(existing["user_id"])
 
         student_repository.delete_student(cursor, student_id)
+        cursor.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
 
-        if user_id is not None:
-            cursor.execute("DELETE FROM users WHERE user_id = %s", (user_id,))
+        # The deleted account can no longer authorize a private room, so only
+        # administrators receive this minimal notification.
+        event_keys.append(
+            queue_event(
+                cursor,
+                event_type="student.deleted",
+                aggregate_type="student",
+                aggregate_id=student_id,
+                room=role_room("admin"),
+                audience_scope="role",
+                scope_key="admin",
+                payload={"student_id": student_id, "action": "deleted"},
+            )
+        )
+        record_audit(
+            cursor=cursor,
+            action="student.deleted",
+            entity_type="student",
+            entity_id=student_id,
+            details={"user_id": user_id},
+        )
+    _publish(event_keys)
     return True
 
 

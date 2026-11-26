@@ -1,0 +1,71 @@
+{
+  "created_at": "2026-11-19T08:39:00",
+  "purpose": "pre_attendance_feedback",
+  "project_root": "C:\\Users\\tejas\\Documents\\NEXUS",
+  "backup_directory": "C:\\Users\\tejas\\Documents\\NEXUS\\backup\\pre_attendance_feedback_20261119_083859",
+  "database_dump": "backup/pre_attendance_feedback_20261119_083859/database/gmu_management_system_full.sql",
+  "database_name": "gmu_management_system",
+  "database_host": "127.0.0.1",
+  "database_port": 3307,
+  "database_user": "root",
+  "database_dump_bytes": 77321,
+  "database_dump_sha256": "0a0ee735e8404eda2c0d71066015affbe17ebf3c1b8410fec555761068480266",
+  "dump_verification": {
+    "dump_nonempty": true,
+    "completion_marker": true,
+    "create_users": true,
+    "create_students": true,
+    "create_faculty": true,
+    "create_attendance_sessions": true,
+    "create_attendance_records": true,
+    "create_feedback": true,
+    "create_schema_migrations": true,
+    "insert_statements": true
+  },
+  "pre_change_state": {
+    "users": {
+      "rows": 6,
+      "sha256": "386a73d1a3b4b16e93afc64285c646a3d932000f33b091ed9e01d6c637bcdde8"
+    },
+    "students": {
+      "rows": 3,
+      "sha256": "b943390f45feace153d7caccda6476add4e059270375ca4736c9d1e431bef565"
+    },
+    "faculty": {
+      "rows": 2,
+      "sha256": "9e1e6042e99f3899803e1756d534a3cff9eb69edd7d60539f71eebed6ab09271"
+    },
+    "student_enrolments": {
+      "rows": 6,
+      "sha256": "9f72f79cb8c37c28d90d64886f0ddf40e9324917e30dd1ae9c5929253591d9b6"
+    },
+    "attendance_sessions": {
+      "rows": 3,
+      "sha256": "7c20c0cc3dc47247bb608e887402c1b3615a61382aefdb642cb19d9caad00524"
+    },
+    "attendance_records": {
+      "rows": 6,
+      "sha256": "a3fb8d89c866fc4b872f4186b47d197790f72d8714b4983801f67e17a6c01ebf"
+    },
+    "attendance_corrections": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "attendance_policies": {
+      "rows": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "feedback": {
+      "rows": 2,
+      "sha256": "507d276bba0a11cb21a5e3853ff7ec1461e75f7b99247a1f13f44346db307b5b"
+    }
+  },
+  "migration_ledger": [
+    "001",
+    "002",
+    "003",
+    "004",
+    "005"
+  ],
+  "note": "Password is intentionally omitted. The dump contains password hashes and must be treated as sensitive."
+}

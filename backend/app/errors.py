@@ -15,7 +15,11 @@ ERROR_COPY = {
 
 
 def _wants_json() -> bool:
-    return request.path.startswith("/health") or request.accept_mimetypes.best == "application/json"
+    return (
+        request.path.startswith("/health")
+        or request.path.startswith("/api/")
+        or request.accept_mimetypes.best == "application/json"
+    )
 
 
 def register_error_handlers(app: Flask) -> None:

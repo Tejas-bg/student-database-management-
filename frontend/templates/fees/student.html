@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Fees · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/realtime.css') }}">
+</head>
+<body class="backend-page" data-fee-page="student" data-fee-role="{{ role }}">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account">
+      <span class="nx-badge nx-badge--accent">{{ role_name }}</span>
+      <span class="backend-account__name">{{ display_name }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    <p class="backend-eyebrow"><span class="backend-dot" aria-hidden="true"></span>My fees · database connected</p>
+    <section class="backend-hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">My Fees</h1>
+        <p>Only records linked to your student account are shown here.</p>
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide">
+      <h2>Balance summary</h2>
+      <p class="backend-footnote" data-fee-status-text>Loading your fee summary…</p>
+      <div class="nx-fieldset">
+        <div class="nx-field"><span class="nx-label">Total payable</span><strong data-fee-student-total>—</strong></div>
+        <div class="nx-field"><span class="nx-label">Paid</span><strong data-fee-student-paid>—</strong></div>
+        <div class="nx-field"><span class="nx-label">Outstanding</span><strong data-fee-student-balance>—</strong></div>
+        <div class="nx-field"><span class="nx-label">Status</span><strong data-fee-student-status>—</strong></div>
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide">
+      <h2>Fee details</h2>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <thead><tr><th>Head</th><th>Course</th><th>Year</th><th>Semester</th><th>Due</th><th>Payable</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+          <tbody data-fee-student-components><tr><td colspan="9">Loading fee details…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide">
+      <h2>Payment history and receipts</h2>
+      <p class="backend-footnote">A receipt is available only for a payment that an administrator has verified. No online payment is possible from this page.</p>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <thead><tr><th>Receipt</th><th>Head</th><th>Date</th><th>Amount</th><th>Mode</th><th>Status</th></tr></thead>
+          <tbody data-fee-student-history><tr><td colspan="6">Loading payment history…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div></main>
+  <div class="nx-realtime-notice" data-fee-notice role="status" aria-live="polite" hidden>
+    <span>Your payment status changed. Refresh to load saved data.</span>
+    <button type="button" class="nx-btn nx-btn--primary nx-btn--sm" data-fee-refresh>Refresh</button>
+  </div>
+  <script>window.GMU_FEE_Csrf = {{ csrf_token()|tojson }};</script>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/fees.js') }}"></script>
+</body>
+</html>

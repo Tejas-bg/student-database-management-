@@ -1,0 +1,9 @@
+GM University Management System - realtime upgrade backup
+Created: 2026-11-18T15:58:49
+Directory: C:\Users\tejas\Documents\NEXUS\backup\realtime_upgrade_20261118_155848
+Source files: 232
+Database dump: database/gmu_management_system_full.sql
+Dump bytes: 55234
+Dump SHA-256: c65d75278cdd302997fec3ef3a9c6cc5a5bd5ed57a4a8bbc2011f9b58b1b6fa1
+Verification: dump_nonempty=True, students_table=True, attendance_sessions_table=True, attendance_records_table=True, users_table=True, notifications_table=True, insert_statements=True, completion_marker=True
+Note: source/.env is included and must be treated as sensitive.

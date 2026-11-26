@@ -7,6 +7,7 @@ from mysql.connector.cursor import MySQLCursor
 _LIST_STUDENTS_SQL = """
 SELECT
     s.student_id,
+    s.user_id,
     s.usn,
     s.first_name,
     s.last_name,
@@ -204,6 +205,38 @@ def update_student(
 def delete_student(cursor: MySQLCursor, student_id: int) -> None:
     """Delete a student row by id."""
     cursor.execute("DELETE FROM students WHERE student_id = %s", (student_id,))
+
+
+def role_id_for_code(cursor: MySQLCursor, role_code: str) -> int | None:
+    """Resolve a role id by its stable code instead of assuming a hard-coded id."""
+    cursor.execute(
+        "SELECT role_id FROM roles WHERE role_code = %s LIMIT 1",
+        (role_code,),
+    )
+    row = cursor.fetchone()
+    return int(row["role_id"]) if row else None
+
+
+def department_exists(cursor: MySQLCursor, department_id: int) -> bool:
+    """Return True when the referenced active department exists."""
+    cursor.execute(
+        "SELECT COUNT(*) AS found FROM departments "
+        "WHERE department_id = %s AND status = 'active'",
+        (department_id,),
+    )
+    row = cursor.fetchone()
+    return bool(row and int(row["found"]) > 0)
+
+
+def course_exists(cursor: MySQLCursor, course_id: int) -> bool:
+    """Return True when the referenced active course exists."""
+    cursor.execute(
+        "SELECT COUNT(*) AS found FROM courses "
+        "WHERE course_id = %s AND status = 'active'",
+        (course_id,),
+    )
+    row = cursor.fetchone()
+    return bool(row and int(row["found"]) > 0)
 
 
 def list_departments(cursor: MySQLCursor) -> list[dict]:

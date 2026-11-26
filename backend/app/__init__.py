@@ -6,6 +6,7 @@ from flask import Flask, session
 
 from app.auth.security import csrf_token, validate_csrf
 from app.errors import register_error_handlers
+from app.realtime import init_app as init_realtime
 from config import Config
 
 
@@ -35,21 +36,46 @@ def create_app(test_config: dict | None = None) -> Flask:
     # Templates can call csrf_token() directly.
     app.jinja_env.globals["csrf_token"] = csrf_token
 
+    from app.routes.academics import bp as academics_bp
+    from app.routes.attendance import bp as attendance_bp
     from app.routes.auth import bp as auth_bp
     from app.routes.dashboard import bp as dashboard_bp
+    from app.routes.exams import api_bp as exams_api_bp
+    from app.routes.exams import pages_bp as exams_pages_bp
+    from app.routes.faculty import bp as faculty_bp
+    from app.routes.fees import api_bp as fees_api_bp
+    from app.routes.fees import pages_bp as fees_pages_bp
     from app.routes.feedback import bp as feedback_bp
+    from app.routes.feedback_api import bp as feedback_api_bp
     from app.routes.health import bp as health_bp
+    from app.routes.notifications import api_bp as notifications_api_bp
+    from app.routes.notifications import pages_bp as notifications_pages_bp
     from app.routes.prototype import bp as prototype_bp
+    from app.routes.prototype import workspace_bp
+    from app.routes.realtime import bp as realtime_bp
     from app.routes.students import bp as students_bp
 
+    app.register_blueprint(academics_bp)
+    app.register_blueprint(attendance_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(exams_api_bp)
+    app.register_blueprint(exams_pages_bp)
+    app.register_blueprint(faculty_bp)
+    app.register_blueprint(fees_api_bp)
+    app.register_blueprint(fees_pages_bp)
     app.register_blueprint(feedback_bp)
+    app.register_blueprint(feedback_api_bp)
     app.register_blueprint(health_bp)
+    app.register_blueprint(notifications_api_bp)
+    app.register_blueprint(notifications_pages_bp)
     app.register_blueprint(prototype_bp)
+    app.register_blueprint(workspace_bp)
+    app.register_blueprint(realtime_bp)
     app.register_blueprint(students_bp)
 
     register_error_handlers(app)
+    init_realtime(app)
 
     @app.after_request
     def security_headers(response):

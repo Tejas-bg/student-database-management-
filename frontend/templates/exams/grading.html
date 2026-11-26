@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grading configuration · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/realtime.css') }}">
+</head>
+<body class="backend-page" data-exam-page="grading" data-exam-role="admin">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account">
+      <span class="nx-badge nx-badge--accent">{{ role_name }}</span>
+      <span class="backend-account__name">{{ display_name }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    <p class="backend-eyebrow"><span class="backend-dot" aria-hidden="true"></span>Administration · grading rules</p>
+    <section class="backend-hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Grading configuration</h1>
+        <p>No grading rule is provided by default. Define the complete scale before publishing results.</p>
+      </div>
+      <a class="nx-btn nx-btn--secondary" href="{{ url_for('exams_pages.exam_list') }}">Back to exams</a>
+    </section>
+
+    <section class="backend-card backend-card--wide" aria-labelledby="scale-status">
+      <h2 id="scale-status">Scale status</h2>
+      <p id="grading-status-text" class="backend-footnote">Loading configuration…</p>
+    </section>
+
+    <section class="backend-card backend-card--wide" aria-labelledby="bands-title">
+      <h2 id="bands-title">Grade bands</h2>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <thead><tr><th>From %</th><th>To %</th><th>Grade</th><th>Point</th><th>Pass</th><th>Order</th><th>Actions</th></tr></thead>
+          <tbody data-exam-bands><tr><td colspan="7">Loading grade bands…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide" aria-labelledby="band-add">
+      <h2 id="band-add">Add a grade band</h2>
+      <form class="nx-fieldset" data-exam-band-form>
+        <div class="nx-field"><label class="nx-label" for="min_percentage">From percentage</label>
+          <input class="nx-input" id="min_percentage" name="min_percentage" type="number" min="0" max="100" step="0.01" required></div>
+        <div class="nx-field"><label class="nx-label" for="max_percentage">To percentage</label>
+          <input class="nx-input" id="max_percentage" name="max_percentage" type="number" min="0" max="100" step="0.01" required></div>
+        <div class="nx-field"><label class="nx-label" for="grade_label">Grade label</label>
+          <input class="nx-input" id="grade_label" name="grade_label" type="text" maxlength="5" required></div>
+        <div class="nx-field"><label class="nx-label" for="grade_point">Grade point</label>
+          <input class="nx-input" id="grade_point" name="grade_point" type="number" min="0" max="10" step="0.01" required></div>
+        <div class="nx-field"><label class="nx-label" for="is_pass">Counts as pass</label>
+          <select class="nx-select" id="is_pass" name="is_pass">
+            <option value="1">Yes</option><option value="0">No</option>
+          </select></div>
+        <div class="nx-field"><label class="nx-label" for="sort_order">Display order</label>
+          <input class="nx-input" id="sort_order" name="sort_order" type="number" min="0" max="9999" value="0"></div>
+        <div class="nx-field"><button class="nx-btn nx-btn--primary" type="submit">Add grade band</button></div>
+      </form>
+      <p class="backend-footnote">Bands must cover 0 to 100 exactly, with no gaps or overlaps. Result computation is blocked until the scale is complete.</p>
+    </section>
+  </div></main>
+  <div class="nx-realtime-notice" data-exam-notice role="status" aria-live="polite" hidden>
+    <span>Grading configuration changed. Refresh to load saved data.</span>
+    <button type="button" class="nx-btn nx-btn--primary nx-btn--sm" data-exam-refresh>Refresh</button>
+  </div>
+  <script>window.GMU_EXAM_Csrf = {{ csrf_token()|tojson }};</script>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/exams.js') }}"></script>
+</body>
+</html>

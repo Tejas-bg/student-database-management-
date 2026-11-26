@@ -116,5 +116,8 @@ def test_bulk_reset_commits_after_verifying_all_hashes():
     )
 
     assert result is not None
-    assert connection.events == ["start", "commit"]
+    # The first commit closes the implicit transaction opened by the account
+    # selection SELECTs; the explicit write transaction is then started and
+    # committed only after every hash has been verified.
+    assert connection.events == ["commit", "start", "commit"]
     assert result["counts"] == {"admin": 1, "student": 1, "faculty": 0}

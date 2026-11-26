@@ -1,0 +1,83 @@
+/* Live connection indicator and realtime-aware loading states. */
+
+.nx-realtime-status {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  padding: 7px 12px;
+  border: 1px solid var(--nx-border, #d8d8d2);
+  border-radius: 999px;
+  background: var(--nx-surface, #fff);
+  color: var(--nx-text-muted, #5f625d);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 6px 20px rgba(24, 34, 28, 0.1);
+}
+
+.nx-realtime-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.nx-realtime-status--live {
+  color: #1d7a48;
+  border-color: rgba(29, 122, 72, 0.35);
+}
+
+.nx-realtime-status--connecting,
+.nx-realtime-status--reconnecting {
+  color: #9a6700;
+  border-color: rgba(154, 103, 0, 0.35);
+}
+
+.nx-realtime-status--offline,
+.nx-realtime-status--limited {
+  color: #a33a34;
+  border-color: rgba(163, 58, 52, 0.35);
+}
+
+[data-realtime-refreshing] {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+/* Non-disruptive notice used by server-rendered CRUD pages when another
+   session changes a record. The button performs a full server refetch. */
+.nx-realtime-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-space-3, 12px);
+  flex-wrap: wrap;
+  margin-bottom: var(--nx-space-4, 16px);
+  padding: 12px 16px;
+  border: 1px solid rgba(154, 103, 0, 0.35);
+  border-left: 4px solid #9a6700;
+  border-radius: 8px;
+  background: var(--nx-surface, #fff);
+  color: var(--nx-text, #262a25);
+  font-size: 14px;
+}
+
+.nx-realtime-notice[hidden] {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .nx-realtime-status {
+    right: 10px;
+    bottom: 10px;
+    font-size: 11px;
+    padding: 6px 10px;
+  }
+}

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fees and Payments · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/realtime.css') }}">
+</head>
+<body class="backend-page" data-fee-page="admin" data-fee-role="{{ role }}">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account">
+      <span class="nx-badge nx-badge--accent">{{ role_name }}</span>
+      <span class="backend-account__name">{{ display_name }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    <p class="backend-eyebrow"><span class="backend-dot" aria-hidden="true"></span>Fees · database connected</p>
+    <section class="backend-hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Fees and Payments</h1>
+        <p>Fee structures, assignments, balances and an authorized manual payment ledger.</p>
+      </div>
+      <div class="backend-actions">
+        <a class="nx-btn nx-btn--secondary" href="{{ url_for('fees_pages.student_workspace') }}">Student view</a>
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide">
+      <h2>Manual recording notice</h2>
+      <p class="backend-footnote">No payment gateway is configured. An administrator records a payment as <strong>pending</strong>; it becomes <strong>success</strong> only after a separate authorized verification that issues a receipt. Nothing here charges a card or bank account.</p>
+      <p class="backend-footnote" data-fee-status-text>Loading fee records…</p>
+    </section>
+
+    <section class="backend-card backend-card--wide">
+      <h2>Filters</h2>
+      <div class="nx-fieldset">
+        <div class="nx-field"><label class="nx-label" for="fee-department">Department</label>
+          <select class="nx-select" id="fee-department" data-fee-filter="department_id"><option value="">All</option></select></div>
+        <div class="nx-field"><label class="nx-label" for="fee-course">Course</label>
+          <select class="nx-select" id="fee-course" data-fee-filter="course_id"><option value="">All</option></select></div>
+        <div class="nx-field"><label class="nx-label" for="fee-year">Academic year</label>
+          <select class="nx-select" id="fee-year" data-fee-filter="academic_year_id"><option value="">All</option></select></div>
+        <div class="nx-field"><label class="nx-label" for="fee-semester">Semester</label>
+          <select class="nx-select" id="fee-semester" data-fee-filter="semester_number"><option value="">All</option></select></div>
+        <div class="nx-field"><label class="nx-label" for="fee-student">Student</label>
+          <select class="nx-select" id="fee-student" data-fee-filter="student_id"><option value="">All</option></select></div>
+        <div class="nx-field"><label class="nx-label" for="fee-status">Status</label>
+          <select class="nx-select" id="fee-status" data-fee-filter="status">
+            <option value="">All</option><option value="paid">Paid</option>
+            <option value="partial">Partial</option><option value="pending">Pending</option>
+            <option value="overdue">Overdue</option><option value="unassigned">Unassigned</option>
+          </select></div>
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide">
+      <h2>Fee structures</h2>
+      <form class="nx-fieldset" data-fee-structure-form>
+        <div class="nx-field"><label class="nx-label" for="struct-course">Course ID</label>
+          <input class="nx-input" id="struct-course" name="course_id" type="number" min="1" required></div>
+        <div class="nx-field"><label class="nx-label" for="struct-year">Academic year ID</label>
+          <input class="nx-input" id="struct-year" name="academic_year_id" type="number" min="1" required></div>
+        <div class="nx-field"><label class="nx-label" for="struct-semester">Semester</label>
+          <input class="nx-input" id="struct-semester" name="semester_number" type="number" min="1" max="12" required></div>
+        <div class="nx-field"><label class="nx-label" for="struct-head">Fee head</label>
+          <input class="nx-input" id="struct-head" name="fee_head" type="text" maxlength="100" required></div>
+        <div class="nx-field"><label class="nx-label" for="struct-amount">Amount</label>
+          <input class="nx-input" id="struct-amount" name="amount" type="number" min="0" step="0.01" required></div>
+        <div class="nx-field"><label class="nx-label" for="struct-due">Due date</label>
+          <input class="nx-input" id="struct-due" name="due_date" type="date"></div>
+        <div class="nx-field"><label class="nx-label" for="struct-mandatory">Mandatory</label>
+          <select class="nx-select" id="struct-mandatory" name="is_mandatory">
+            <option value="1">Yes</option><option value="0">No</option></select></div>
+        <div class="nx-field"><button class="nx-btn nx-btn--primary" type="submit">Create structure</button></div>
+      </form>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <thead><tr><th>Head</th><th>Course</th><th>Year</th><th>Semester</th><th>Amount</th><th>Due</th><th>Assigned</th><th>Payments</th></tr></thead>
+          <tbody data-fee-structure-rows><tr><td colspan="8">Loading fee structures…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide">
+      <h2>Assign fees</h2>
+      <p class="backend-footnote">The preview applies only stored facts: course, current semester, academic year and active student status. An administrator reviews the selection before any assignment is written. No rule is invented.</p>
+      <button class="nx-btn nx-btn--secondary" type="button" data-fee-preview-refresh>Refresh preview</button>
+      <form data-fee-assign-form>
+        <div class="nx-fieldset">
+          <div class="nx-field"><span class="nx-label">Students</span><div data-fee-preview-students class="backend-footnote">Loading…</div></div>
+          <div class="nx-field"><span class="nx-label">Fee structures</span><div data-fee-preview-structures class="backend-footnote">Loading…</div></div>
+        </div>
+        <div class="nx-field"><button class="nx-btn nx-btn--primary" type="submit">Assign selected fees</button></div>
+      </form>
+      <p class="backend-footnote" data-fee-assign-result></p>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <thead><tr><th>Student</th><th>Head</th><th>Course</th><th>Semester</th><th>Rule</th><th>Assigned</th></tr></thead>
+          <tbody data-fee-assignment-rows><tr><td colspan="6">Loading assignments…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide">
+      <h2>Balances and status</h2>
+      <p class="backend-footnote" data-fee-totals>Loading totals…</p>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <thead><tr><th>USN</th><th>Student</th><th>Department</th><th>Course</th><th>Sem</th><th>Payable</th><th>Paid</th><th>Outstanding</th><th>Status</th></tr></thead>
+          <tbody data-fee-overview-rows><tr><td colspan="9">Loading balances…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide">
+      <h2>Payment history</h2>
+      <form class="nx-fieldset" data-fee-payment-form>
+        <div class="nx-field"><label class="nx-label" for="pay-student">Student ID</label>
+          <input class="nx-input" id="pay-student" name="student_id" type="number" min="1" required></div>
+        <div class="nx-field"><label class="nx-label" for="pay-structure">Fee structure ID</label>
+          <input class="nx-input" id="pay-structure" name="fee_structure_id" type="number" min="1" required></div>
+        <div class="nx-field"><label class="nx-label" for="pay-amount">Amount</label>
+          <input class="nx-input" id="pay-amount" name="amount_paid" type="number" min="0.01" step="0.01" required></div>
+        <div class="nx-field"><label class="nx-label" for="pay-date">Payment date</label>
+          <input class="nx-input" id="pay-date" name="payment_date" type="date" required></div>
+        <div class="nx-field"><label class="nx-label" for="pay-mode">Mode</label>
+          <select class="nx-select" id="pay-mode" name="payment_mode">
+            <option value="cash">Cash</option><option value="upi">UPI</option>
+            <option value="card">Card</option><option value="net_banking">Net banking</option>
+            <option value="dd">Demand draft</option><option value="cheque">Cheque</option>
+            <option value="other">Other</option>
+          </select></div>
+        <div class="nx-field"><label class="nx-label" for="pay-ref">Transaction reference</label>
+          <input class="nx-input" id="pay-ref" name="transaction_ref" type="text" maxlength="80"></div>
+        <div class="nx-field dashboard-span-2"><label class="nx-label" for="pay-remarks">Remarks</label>
+          <input class="nx-input" id="pay-remarks" name="remarks" type="text" maxlength="255"></div>
+        <div class="nx-field"><button class="nx-btn nx-btn--primary" type="submit">Record pending payment</button></div>
+      </form>
+      <div class="backend-table-wrap">
+        <table class="backend-table">
+          <thead><tr><th>Receipt</th><th>Student</th><th>Head</th><th>Date</th><th>Amount</th><th>Mode</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody data-fee-payment-rows><tr><td colspan="8">Loading payments…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="backend-card backend-card--wide" data-fee-detail hidden>
+      <h2>Payment detail and corrections</h2>
+      <div data-fee-detail-content></div>
+      <form class="nx-fieldset" data-fee-verify-form>
+        <div class="nx-field"><label class="nx-label" for="verify-note">Verification note</label>
+          <input class="nx-input" id="verify-note" name="verification_note" type="text" minlength="8" maxlength="255" required></div>
+        <div class="nx-field"><button class="nx-btn nx-btn--primary" type="submit">Verify and issue receipt</button></div>
+      </form>
+      <form class="nx-fieldset" data-fee-correct-form>
+        <div class="nx-field"><label class="nx-label" for="corr-amount">Amount</label>
+          <input class="nx-input" id="corr-amount" name="amount_paid" type="number" min="0.01" step="0.01" required></div>
+        <div class="nx-field"><label class="nx-label" for="corr-date">Date</label>
+          <input class="nx-input" id="corr-date" name="payment_date" type="date" required></div>
+        <div class="nx-field"><label class="nx-label" for="corr-mode">Mode</label>
+          <select class="nx-select" id="corr-mode" name="payment_mode">
+            <option value="cash">Cash</option><option value="upi">UPI</option>
+            <option value="card">Card</option><option value="net_banking">Net banking</option>
+            <option value="dd">Demand draft</option><option value="cheque">Cheque</option>
+            <option value="other">Other</option>
+          </select></div>
+        <div class="nx-field"><label class="nx-label" for="corr-status">Status</label>
+          <select class="nx-select" id="corr-status" name="payment_status">
+            <option value="pending">Pending</option><option value="success">Success</option>
+            <option value="failed">Failed</option><option value="refunded">Refunded</option>
+          </select></div>
+        <div class="nx-field"><label class="nx-label" for="corr-ref">Reference</label>
+          <input class="nx-input" id="corr-ref" name="transaction_ref" type="text" maxlength="80"></div>
+        <div class="nx-field"><label class="nx-label" for="corr-remarks">Remarks</label>
+          <input class="nx-input" id="corr-remarks" name="remarks" type="text" maxlength="255"></div>
+        <div class="nx-field dashboard-span-2"><label class="nx-label" for="corr-reason">Correction reason</label>
+          <input class="nx-input" id="corr-reason" name="reason" type="text" minlength="8" maxlength="255" required></div>
+        <div class="nx-field"><button class="nx-btn nx-btn--secondary" type="submit">Save correction with audit history</button></div>
+      </form>
+    </section>
+  </div></main>
+  <div class="nx-realtime-notice" data-fee-notice role="status" aria-live="polite" hidden>
+    <span>Fee records changed. Refresh to load saved data.</span>
+    <button type="button" class="nx-btn nx-btn--primary nx-btn--sm" data-fee-refresh>Refresh</button>
+  </div>
+  <script>window.GMU_FEE_Csrf = {{ csrf_token()|tojson }};</script>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/fees.js') }}"></script>
+</body>
+</html>

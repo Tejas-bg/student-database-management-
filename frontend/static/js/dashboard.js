@@ -288,6 +288,11 @@
      ------------------------------------------------------------------------ */
 
   function initFeedbackPage() {
+    // Feedback pages are served by feedback.js against the live cycle APIs.
+    // The legacy single-rating form wiring must not post to /feedback here.
+    if (document.body.getAttribute("data-page") === "feedback") {
+      return;
+    }
     var form = document.querySelector("#fb-form");
     var courseSelect = document.querySelector("#fb-course");
     var facultySelect = document.querySelector("#fb-faculty");
@@ -312,6 +317,12 @@
               window.FEEDBACK_COURSES = {};
             }
             window.FEEDBACK_COURSES[String(course.subject_id)] = { semester_id: course.semester_id, subject_name: course.subject_name };
+            if (termSelect) {
+              var termOption = document.createElement("option");
+              termOption.value = String(course.semester_id);
+              termOption.textContent = "Semester " + (course.semester_number || "");
+              termSelect.appendChild(termOption);
+            }
           });
         })
         .catch(function () { /* keep the placeholder option */ });
@@ -371,6 +382,10 @@
     var courseId = courseSelect ? parseInt(courseSelect.value, 10) : null;
     var facultyId = facultySelect ? parseInt(facultySelect.value, 10) : null;
     var semesterId = termSelect ? parseInt(termSelect.value, 10) : null;
+    if (!semesterId && courseId && window.FEEDBACK_COURSES) {
+      var selectedCourse = window.FEEDBACK_COURSES[String(courseId)];
+      semesterId = selectedCourse ? selectedCourse.semester_id : null;
+    }
     var rating = ratingInput ? parseInt(ratingInput.value, 10) : null;
     var comments = comment ? (comment.value || "").trim() : "";
 
@@ -391,7 +406,7 @@
       return;
     }
 
-    fetch("/auth/csrf-token", { credentials: "same-origin" })
+    fetch("/csrf-token", { credentials: "same-origin" })
       .then(function (response) { return response.ok ? response.json() : Promise.reject(new Error("csrf")); })
       .then(function (payload) {
         return fetch("/feedback", {
@@ -427,6 +442,9 @@
   }
 
   function initFeedbackForms() {
+    if (document.body.getAttribute("data-page") === "feedback") {
+      return;
+    }
     document.querySelectorAll("[data-feedback-form]").forEach(function (form) {
       form.addEventListener("submit", function (event) {
         event.preventDefault();

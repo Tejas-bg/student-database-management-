@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exam workspace · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/realtime.css') }}">
+</head>
+<body class="backend-page" data-exam-page="detail" data-exam-role="{{ role }}" data-exam-id="{{ exam.exam_id }}">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account">
+      <span class="nx-badge nx-badge--accent">{{ role_name }}</span>
+      <span class="backend-account__name">{{ display_name }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    <p class="backend-eyebrow"><span class="backend-dot" aria-hidden="true"></span>Examination workspace</p>
+    <section class="backend-hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">{{ exam.exam_name }}</h1>
+        <p>{{ exam.subject_code }} · {{ exam.course_code }} · Semester {{ exam.semester_number }}</p>
+      </div>
+      <a class="nx-btn nx-btn--secondary" href="{{ url_for('exams_pages.exam_list') }}">Back to exams</a>
+    </section>
+
+    <section class="backend-card backend-card--wide" aria-labelledby="exam-info">
+      <h2 id="exam-info">Exam information</h2>
+      <dl class="backend-details">
+        <div><dt>Maximum marks</dt><dd>{{ exam.max_marks }}</dd></div>
+        <div><dt>Passing marks</dt><dd>{{ exam.passing_marks }}</dd></div>
+        <div><dt>Exam date</dt><dd>{{ exam.exam_date or 'Not scheduled' }}</dd></div>
+        <div><dt>Published</dt><dd>{{ 'Yes' if exam.is_published else 'No' }}</dd></div>
+      </dl>
+      {% if role == 'admin' %}
+      <div class="backend-actions" style="gap: 0.4rem;">
+        <button class="nx-btn nx-btn--primary nx-btn--sm" type="button" data-exam-publish>Publish results</button>
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="button" data-exam-unpublish>Unpublish</button>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="backend-card backend-card--wide" aria-labelledby="roster-title">
+      <h2 id="roster-title">Marks entry</h2>
+      <p class="backend-footnote" id="exam-grading-note">Loading grading status…</p>
+      <form data-exam-marks-form>
+        <div class="backend-table-wrap">
+          <table class="backend-table">
+            <thead><tr><th>Student</th><th>Section</th><th>Marks obtained</th><th>Absent</th></tr></thead>
+            <tbody data-exam-roster><tr><td colspan="4">Loading roster…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="backend-actions" style="gap: 0.4rem;">
+          <button class="nx-btn nx-btn--primary nx-btn--sm" type="submit">Save marks</button>
+        </div>
+      </form>
+    </section>
+  </div></main>
+  <div class="nx-realtime-notice" data-exam-notice role="status" aria-live="polite" hidden>
+    <span>Exam data changed. Refresh to load saved data.</span>
+    <button type="button" class="nx-btn nx-btn--primary nx-btn--sm" data-exam-refresh>Refresh</button>
+  </div>
+  <script>window.GMU_EXAM_Csrf = {{ csrf_token()|tojson }};</script>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/exams.js') }}"></script>
+</body>
+</html>

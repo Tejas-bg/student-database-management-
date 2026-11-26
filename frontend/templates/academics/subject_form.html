@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ 'Edit subject' if subject else 'Add subject' }} · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/realtime.css') }}">
+</head>
+<body class="backend-page">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account">
+      <span class="nx-badge nx-badge--accent">{{ role_name }}</span>
+      <span class="backend-account__name">{{ display_name }}</span>
+      <span class="backend-account__id">{{ login_identifier }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    {% if errors %}
+      <div class="nx-callout" style="border-left-color: var(--nx-danger);">
+        <strong>Please correct the following:</strong>
+        <p>{% for error in errors %}{{ error }}<br>{% endfor %}</p>
+      </div>
+    {% endif %}
+    <p class="backend-eyebrow"><span class="backend-dot" aria-hidden="true"></span>{{ 'Edit subject' if subject else 'Add new subject' }}</p>
+    <section class="backend-hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">{{ 'Edit ' ~ subject.subject_code if subject else 'Add subject' }}</h1>
+        <p>Changes are saved to the university database and logged in the audit trail.</p>
+      </div>
+      <a class="nx-btn nx-btn--secondary" href="{{ url_for('academics.subjects') }}">Back to list</a>
+    </section>
+    <section class="backend-card backend-card--wide" aria-labelledby="subject-form">
+      <h2 id="subject-form">Subject information</h2>
+      <form class="nx-fieldset" method="post" action="{{ url_for('academics.subject_edit', subject_id=subject.subject_id) if subject else url_for('academics.subject_add') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="nx-field"><label class="nx-label" for="subject_code">Subject code</label>
+          <input class="nx-input" id="subject_code" name="subject_code" type="text" maxlength="20" required value="{{ form.get('subject_code', subject.subject_code if subject else '') }}"></div>
+        <div class="nx-field"><label class="nx-label" for="subject_name">Subject name</label>
+          <input class="nx-input" id="subject_name" name="subject_name" type="text" maxlength="150" required value="{{ form.get('subject_name', subject.subject_name if subject else '') }}"></div>
+        <div class="nx-field"><label class="nx-label" for="course_id">Course</label>
+          <select class="nx-select" id="course_id" name="course_id" required>
+            <option value="">Select course</option>
+            {% for course in courses %}
+            <option value="{{ course.course_id }}" {% if form.get('course_id', subject.course_id if subject else '')|string == course.course_id|string %}selected{% endif %}>{{ course.course_code }} — {{ course.course_name }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="nx-field"><label class="nx-label" for="department_id">Owning department</label>
+          <select class="nx-select" id="department_id" name="department_id" required>
+            <option value="">Select department</option>
+            {% for department in departments %}
+            <option value="{{ department.department_id }}" {% if form.get('department_id', subject.department_id if subject else '')|string == department.department_id|string %}selected{% endif %}>{{ department.department_name }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="nx-field"><label class="nx-label" for="semester_number">Curriculum semester</label>
+          <input class="nx-input" id="semester_number" name="semester_number" type="number" min="1" max="12" required value="{{ form.get('semester_number', subject.semester_number if subject else 1) }}"></div>
+        <div class="nx-field"><label class="nx-label" for="subject_type">Subject type</label>
+          <select class="nx-select" id="subject_type" name="subject_type" required>
+            {% for option in ['theory', 'practical', 'lab', 'project', 'elective'] %}
+            <option value="{{ option }}" {% if form.get('subject_type', subject.subject_type if subject else 'theory') == option %}selected{% endif %}>{{ option|capitalize }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="nx-field"><label class="nx-label" for="credits">Credits</label>
+          <input class="nx-input" id="credits" name="credits" type="number" min="0" max="30" required value="{{ form.get('credits', subject.credits if subject else 3) }}"></div>
+        <div class="nx-field"><label class="nx-label" for="status">Status</label>
+          <select class="nx-select" id="status" name="status">
+            {% for option in ['active', 'inactive'] %}
+            <option value="{{ option }}" {% if form.get('status', subject.status if subject else 'active') == option %}selected{% endif %}>{{ option|capitalize }}</option>
+            {% endfor %}
+          </select></div>
+        <div class="nx-field"><button class="nx-btn nx-btn--primary" type="submit">{{ 'Save changes' if subject else 'Create subject' }}</button></div>
+      </form>
+    </section>
+  </div></main>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/academics.js') }}"></script>
+</body>
+</html>

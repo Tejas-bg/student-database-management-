@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ subject.subject_code }} · GMU Management System</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" type="image/jpeg">
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reset.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/backend.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/realtime.css') }}">
+</head>
+<body class="backend-page">
+  <a class="nx-skip-link" href="#main-content">Skip to main content</a>
+  <header class="backend-header"><div class="backend-header__inner">
+    <a class="backend-brand" href="{{ url_for('dashboard.index') }}">
+      <img src="{{ url_for('static', filename='img/branding/gmu-official-logo.jpg') }}" alt="GM University logo" width="40" height="40">
+      <span><strong>GM University</strong><small>Management System</small></span>
+    </a>
+    <div class="backend-account">
+      <span class="nx-badge nx-badge--accent">{{ role_name }}</span>
+      <span class="backend-account__name">{{ display_name }}</span>
+      <span class="backend-account__id">{{ login_identifier }}</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="nx-btn nx-btn--secondary nx-btn--sm" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div></header>
+  <main class="backend-main" id="main-content"><div class="backend-wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="nx-callout"><strong>{{ category|capitalize }}</strong><p>{{ message }}</p></div>
+      {% endfor %}
+    {% endwith %}
+    <p class="backend-eyebrow"><span class="backend-dot" aria-hidden="true"></span>Subject record</p>
+    <section class="backend-hero" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">{{ subject.subject_name }}</h1>
+        <p>{{ subject.subject_code }} · {{ subject.course_code }} · Semester {{ subject.semester_number }}</p>
+      </div>
+      <a class="nx-btn nx-btn--secondary" href="{{ url_for('academics.subjects') }}">Back to list</a>
+    </section>
+    <section class="backend-card backend-card--wide" aria-labelledby="subject-details">
+      <h2 id="subject-details">Record details</h2>
+      <dl class="backend-details">
+        <div><dt>Subject code</dt><dd class="nx-mono">{{ subject.subject_code }}</dd></div>
+        <div><dt>Subject name</dt><dd>{{ subject.subject_name }}</dd></div>
+        <div><dt>Course</dt><dd>{{ subject.course_name }} ({{ subject.course_code }})</dd></div>
+        <div><dt>Owning department</dt><dd>{{ subject.department_name }} ({{ subject.department_code }})</dd></div>
+        <div><dt>Curriculum semester</dt><dd>{{ subject.semester_number }}</dd></div>
+        <div><dt>Subject type</dt><dd>{{ subject.subject_type|capitalize }}</dd></div>
+        <div><dt>Credits</dt><dd>{{ subject.credits }}</dd></div>
+        <div><dt>Status</dt><dd>{{ subject.status|capitalize }}</dd></div>
+      </dl>
+      {% if role == 'admin' %}
+      <div class="backend-actions" style="gap: 0.4rem;">
+        <a class="nx-btn nx-btn--primary nx-btn--sm" href="{{ url_for('academics.subject_edit_form', subject_id=subject.subject_id) }}">Edit record</a>
+        <form method="post" action="{{ url_for('academics.subject_delete', subject_id=subject.subject_id) }}" onsubmit="return confirm('Delete this subject? This cannot be undone.');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="nx-btn nx-btn--danger nx-btn--sm" type="submit">Delete</button>
+        </form>
+      </div>
+      {% endif %}
+    </section>
+  </div></main>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/academics.js') }}"></script>
+</body>
+</html>

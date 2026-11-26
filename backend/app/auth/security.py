@@ -10,7 +10,7 @@ from functools import wraps
 from typing import Callable, Iterable
 from urllib.parse import urlsplit
 
-from flask import abort, redirect, request, session, url_for
+from flask import abort, jsonify, redirect, request, session, url_for
 
 CSRF_SESSION_KEY = "_csrf_token"
 CSRF_FORM_FIELD = "csrf_token"
@@ -72,6 +72,25 @@ def roles_required(*allowed_roles: str) -> Callable:
                 return redirect(url_for("auth.login", next=request.full_path))
             if session.get("role") not in allowed:
                 abort(403)
+            return view(*args, **kwargs)
+
+        return wrapped
+
+    return decorator
+
+
+def api_roles_required(*allowed_roles: str) -> Callable:
+    """JSON API variant of ``roles_required``; never redirects to HTML login."""
+
+    allowed = frozenset(allowed_roles)
+
+    def decorator(view: Callable) -> Callable:
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+            if not session.get("user_id"):
+                return jsonify({"error": "authentication_required"}), 401
+            if session.get("role") not in allowed:
+                return jsonify({"error": "forbidden"}), 403
             return view(*args, **kwargs)
 
         return wrapped
